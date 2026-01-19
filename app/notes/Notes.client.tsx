@@ -17,7 +17,7 @@ import { fetchNotes } from "@/lib/api";
 
 const PER_PAGE = 12;
 
-export default function NotesClient() {
+export default function NotesClient({ tag }: { tag?: string }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
@@ -29,9 +29,14 @@ export default function NotesClient() {
   };
 
   const { data, isLoading, isFetching, isError } = useQuery({
-    queryKey: ["notes", page, debouncedSearch, PER_PAGE],
+    queryKey: ["notes", tag, page, debouncedSearch, PER_PAGE],
     queryFn: () =>
-      fetchNotes({ page, perPage: PER_PAGE, search: debouncedSearch }),
+      fetchNotes({
+        page,
+        perPage: PER_PAGE,
+        search: debouncedSearch,
+        tag,
+      }),
     placeholderData: keepPreviousData,
   });
 
@@ -53,7 +58,7 @@ export default function NotesClient() {
         </button>
       </header>
 
-      {isLoading && <Loader />}
+      {isLoading && !data && <Loader />}
 
       {isError && <p>Error loading notes</p>}
 
