@@ -16,15 +16,19 @@ export default function NotePreview({ id }: Props) {
 
   const {
     data: note,
-    isLoading,
+    isPending,
     isError,
+    isFetching,
   } = useQuery({
     queryKey: ["note", id],
     queryFn: () => fetchNoteById(id),
     enabled: Boolean(id),
+    staleTime: 30_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 
-  if (isLoading) {
+  if (isPending && !note) {
     return <Loader variant="overlay" />;
   }
 
@@ -47,6 +51,8 @@ export default function NotePreview({ id }: Props) {
         <p className={css.content}>{note.content}</p>
 
         <p className={css.date}>{note.createdAt}</p>
+
+        {isFetching ? <p>Updating…</p> : null}
       </div>
     </div>
   );
